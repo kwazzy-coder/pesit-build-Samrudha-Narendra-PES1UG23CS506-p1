@@ -3,6 +3,15 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime
+from enum import Enum
+
+
+class Action(Enum):
+    """The only three next steps the operations team can take."""
+
+    RETRY = "Retry tomorrow"
+    RETURN_TO_SELLER = "Return to seller"
+    ESCALATE = "Escalate to support"
 
 
 @dataclass(frozen=True)
@@ -37,3 +46,12 @@ class Shipment:
     def hubs_seen(self) -> list[str]:
         """Hubs in the order the shipment passed through them, without repeats."""
         return list(dict.fromkeys(a.hub for a in self.attempts))
+
+
+@dataclass(frozen=True)
+class Decision:
+    """What to do next with a shipment that is not delivered, and why."""
+
+    shipment: Shipment
+    action: Action
+    reason: str

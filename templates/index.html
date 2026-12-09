@@ -23,12 +23,15 @@
     <noscript><button type="submit">Filter</button></noscript>
   </form>
 
-  <p>{{ shipments|length }} shipments</p>
+  <p>{{ decisions|length }} shipments need action. {{ delivered }} delivered shipments are hidden.</p>
   <table>
-    <tr><th>Shipment</th><th>Hub</th><th>Hubs seen</th><th>Attempts</th><th>Outcome history</th><th>Payment (latest)</th></tr>
-    {% for s in shipments %}
+    <tr><th>Shipment</th><th>Action</th><th>Reason</th><th>Hub</th><th>Hubs seen</th><th>Attempts</th><th>Outcome history</th><th>Payment (latest)</th></tr>
+    {% for d in decisions %}
+    {% set s = d.shipment %}
     <tr>
       <td>{{ s.shipment_id }}</td>
+      <td><b>{{ d.action.value }}</b></td>
+      <td>{{ d.reason }}</td>
       <td>{{ s.hub }}</td>
       <td>{{ s.hubs_seen|join(" → ") }}</td>
       <td>{{ s.attempts|length }}</td>
