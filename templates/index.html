@@ -23,13 +23,17 @@
     <noscript><button type="submit">Filter</button></noscript>
   </form>
 
-  <p>{{ rows|length }} attempts</p>
+  <p>{{ shipments|length }} shipments</p>
   <table>
-    <tr><th>Shipment</th><th>Attempted at</th><th>Outcome</th><th>Hub</th><th>Payment</th><th>COD amount</th></tr>
-    {% for r in rows %}
+    <tr><th>Shipment</th><th>Hub</th><th>Hubs seen</th><th>Attempts</th><th>Outcome history</th><th>Payment (latest)</th></tr>
+    {% for s in shipments %}
     <tr>
-      <td>{{ r.shipment_id }}</td><td>{{ r.attempted_at }}</td><td>{{ r.outcome }}</td>
-      <td>{{ r.hub or "UNKNOWN" }}</td><td>{{ r.payment_mode }}</td><td>{{ r.cod_amount }}</td>
+      <td>{{ s.shipment_id }}</td>
+      <td>{{ s.hub }}</td>
+      <td>{{ s.hubs_seen|join(" → ") }}</td>
+      <td>{{ s.attempts|length }}</td>
+      <td>{{ s.attempts|map(attribute="outcome")|join(" → ") }}</td>
+      <td>{{ s.latest.payment_mode }}{% if s.latest.cod_amount is not none %} {{ s.latest.cod_amount }}{% endif %}</td>
     </tr>
     {% endfor %}
   </table>

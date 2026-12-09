@@ -1,8 +1,9 @@
 """Failed delivery triage - web entry point."""
-import csv
 from pathlib import Path
 
 from flask import Flask, render_template, request
+
+from triage.loader import load_shipments
 
 # Resolved relative to this file, so the app runs from any folder on any machine.
 DATA_FILE = Path(__file__).parent / "data" / "p1_delivery_attempts.csv"
@@ -10,19 +11,15 @@ DATA_FILE = Path(__file__).parent / "data" / "p1_delivery_attempts.csv"
 app = Flask(__name__)
 
 
-def read_rows(path=DATA_FILE):
-    with open(path, newline="", encoding="utf-8") as f:
-        return list(csv.DictReader(f))
-
-
 @app.route("/")
 def index():
-    rows = read_rows()
-    hubs = sorted({r["hub"] or "UNKNOWN" for r in rows})
+    # Read on every request so the evening's updated file is picked up without a restart.
+    shipments = load_shipments(DATA_FILE)
+    hubs = sorted({s.hub for s in shipments})
     selected = request.args.get("hub", "")
     if selected:
-        rows = [r for r in rows if (r["hub"] or "UNKNOWN") == selected]
-    return render_template("index.html", rows=rows, hubs=hubs, selected=selected)
+        shipments = [s for s in shipments if s.hub == selected]
+    return render_template("index.html", shipments=shipments, hubs=hubs, selected=selected)
 
 
 if __name__ == "__main__":

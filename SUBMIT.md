@@ -9,12 +9,15 @@ python app.py
 
 Then open **http://127.0.0.1:5000**
 
+Tests: `python -m pytest`
+
 ## Assumptions I made
 
 **Cleaning the data**
 1. Exact duplicate rows are logging errors and are removed (SF1001 is logged twice).
 2. Rows are sorted by `attempted_at` per shipment, because the file is not in time order.
-3. Outcomes are trimmed and uppercased (`" customer unreachable"` → `CUSTOMER_UNREACHABLE`).
+3. Outcomes are trimmed, uppercased, and inner spaces become underscores
+   (`" customer unreachable"` → `CUSTOMER_UNREACHABLE`).
 4. A blank hub means the hub was not logged; the parcel still had a hub. It is shown as
    `UNKNOWN` so it stays visible in the filter, and the shipment is escalated, because no
    hub team would pick it up.
