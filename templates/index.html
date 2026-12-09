@@ -5,8 +5,8 @@
   <title>Failed delivery triage</title>
   <style>
     body { font-family: sans-serif; margin: 2rem; }
-    table { border-collapse: collapse; }
-    th, td { border: 1px solid #ccc; padding: 4px 8px; text-align: left; }
+    table { border-collapse: collapse; margin-top: 1rem; }
+    th, td { border: 1px solid #ccc; padding: 4px 8px; text-align: left; vertical-align: top; }
   </style>
 </head>
 <body>
@@ -21,9 +21,21 @@
       {% endfor %}
     </select>
     <noscript><button type="submit">Filter</button></noscript>
+    <a href="{{ url_for('api_decisions', hub=selected or None) }}">JSON</a>
   </form>
 
-  <p>{{ decisions|length }} shipments need action. {{ delivered }} delivered shipments are hidden.</p>
+  <table>
+    <tr>
+      {% for action, n in counts %}<th>{{ action.value }}</th>{% endfor %}
+      <th>Delivered (hidden)</th>
+    </tr>
+    <tr>
+      {% for action, n in counts %}<td>{{ n }}</td>{% endfor %}
+      <td>{{ delivered }}</td>
+    </tr>
+  </table>
+
+  {% if decisions %}
   <table>
     <tr><th>Shipment</th><th>Action</th><th>Reason</th><th>Hub</th><th>Hubs seen</th><th>Attempts</th><th>Outcome history</th><th>Payment (latest)</th></tr>
     {% for d in decisions %}
@@ -40,5 +52,8 @@
     </tr>
     {% endfor %}
   </table>
+  {% else %}
+  <p>Nothing to action for this hub.</p>
+  {% endif %}
 </body>
 </html>

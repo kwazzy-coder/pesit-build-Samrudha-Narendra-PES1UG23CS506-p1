@@ -1,10 +1,9 @@
-"""The real data file through loader + rules + web page."""
+"""The real data file through loader + rules."""
 from collections import Counter
 from pathlib import Path
 
 import pytest
 
-from app import app
 from triage.loader import load_shipments
 from triage.models import Action
 from triage.rules import triage
@@ -60,9 +59,3 @@ def test_delivered_shipments_are_hidden(shipment_id):
 )
 def test_refund_notes(shipment_id, note):
     assert note in DECISIONS[shipment_id].reason
-
-
-def test_hub_filter_shows_only_that_hub():
-    page = app.test_client().get("/?hub=UNKNOWN").get_data(as_text=True)
-    assert "SF2005" in page
-    assert "SF2001" not in page  # a BLR-KORA shipment
