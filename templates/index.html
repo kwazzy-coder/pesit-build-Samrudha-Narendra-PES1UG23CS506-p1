@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Failed delivery triage</title>
+  <style>
+    body { font-family: sans-serif; margin: 2rem; }
+    table { border-collapse: collapse; }
+    th, td { border: 1px solid #ccc; padding: 4px 8px; text-align: left; }
+  </style>
+</head>
+<body>
+  <h1>Failed delivery triage</h1>
+
+  <form method="get">
+    <label for="hub">Hub:</label>
+    <select id="hub" name="hub" onchange="this.form.submit()">
+      <option value="">All hubs</option>
+      {% for hub in hubs %}
+      <option value="{{ hub }}" {% if hub == selected %}selected{% endif %}>{{ hub }}</option>
+      {% endfor %}
+    </select>
+    <noscript><button type="submit">Filter</button></noscript>
+  </form>
+
+  <p>{{ rows|length }} attempts</p>
+  <table>
+    <tr><th>Shipment</th><th>Attempted at</th><th>Outcome</th><th>Hub</th><th>Payment</th><th>COD amount</th></tr>
+    {% for r in rows %}
+    <tr>
+      <td>{{ r.shipment_id }}</td><td>{{ r.attempted_at }}</td><td>{{ r.outcome }}</td>
+      <td>{{ r.hub or "UNKNOWN" }}</td><td>{{ r.payment_mode }}</td><td>{{ r.cod_amount }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</body>
+</html>
