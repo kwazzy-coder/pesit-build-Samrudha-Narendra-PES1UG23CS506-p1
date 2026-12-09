@@ -60,13 +60,17 @@ def index():
     shown = for_hub(decisions, hub)
     counts = Counter(d.action for d in shown)
     in_hub = sum(1 for s in shipments if not hub or s.hub == hub)
+    per_hub = Counter(d.shipment.hub for d in decisions)
     return render_template(
         "index.html",
         decisions=shown,
         counts=[(action, counts[action]) for action in ACTION_ORDER],
         delivered=in_hub - len(shown),
-        hubs=sorted({s.hub for s in shipments}),
+        # (filter value, label, shipments needing action) for the hub tabs
+        tabs=[("", "All hubs", len(decisions))]
+        + [(h, h, per_hub[h]) for h in sorted({s.hub for s in shipments})],
         selected=hub,
+        data_as_of=max((s.latest.attempted_at for s in shipments), default=None),
     )
 
 

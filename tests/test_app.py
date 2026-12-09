@@ -39,6 +39,12 @@ def test_page_filter_matches_api(client):
     assert "SF2001" not in page  # a BLR-KORA shipment
 
 
+def test_selected_hub_tab_is_marked(client):
+    page = client.get("/?hub=PNQ-HADP").get_data(as_text=True)
+    assert 'href="/?hub=PNQ-HADP" aria-current="page"' in page
+    assert 'href="/" aria-current="page"' not in page
+
+
 def test_unknown_hub_shows_empty_state(client):
     page = client.get("/?hub=NOWHERE").get_data(as_text=True)
     assert "Nothing to action for this hub." in page
