@@ -53,12 +53,37 @@ Tests: `python -m pytest`
 
 ## One thing the AI got wrong and how I caught it
 
-_To be filled in._
+- **Blank hub (SF2005).** The AI treated it only as a display problem: show `UNKNOWN` so the
+  filter doesn't break. I asked how a parcel with no hub could be out for delivery: every rider
+  starts from a hub, so the hub just wasn't logged, and no hub team would ever pick the
+  shipment up. Added the rule: unknown hub → escalate (assumption 4), with a unit test.
+- **Refunds and payment mode.** I added "refund the customer if prepaid". The AI then took
+  payment mode from the latest attempt only, so SF1004 (PREPAID → COD) would have shown
+  "no refund needed" although the customer had probably paid. Asking how payment mode can
+  change settled it: COD → Prepaid is possible (the customer pays online later), Prepaid →
+  COD is not. Such shipments now say "check before refunding" (assumption 16).
+- **A test that could not fail.** The AI's first test for SF1001 (logged twice) only checked
+  the action, "Retry", which is the same with 1 or 2 attempts, so it would pass even with
+  duplicate removal broken. Caught by asking "would this test fail if the bug existed?";
+  it now checks "attempt 1 of 3".
+- **A miscount.** The AI's hand-counted breakdown said 6 address-issue escalations; printing
+  every decision against the end-to-end counts showed 5.
 
 ## One bug I hit and how I fixed it
 
-_To be filled in._
+I changed the page so hub names would not wrap, reloaded, and nothing changed. The cause:
+an old copy of the app from an earlier run was still running in the background on port 5000.
+On Windows the new copy started on the same port without any error, but the browser kept
+talking to the old copy, which still had the old page loaded. I confirmed it because the new
+server's log showed no requests, and `Get-NetTCPConnection -LocalPort 5000` showed the old
+process. Stopping the old process fixed it.
 
 ## What I would do with more time
 
-_To be filled in._
+- Confirm the open rules with the ops team (3 attempts vs 3 retries; retry vs escalate for
+  address issues) and move them into config instead of constants.
+- Skip and list malformed rows on the page instead of failing the whole page on one bad row.
+- Click a summary tile to filter by action (e.g. support sees only escalations).
+- A data-quality panel listing duplicates, hub changes and payment-mode conflicts.
+- With a destination pincode or hub column, detect parcels sent to the wrong city.
+- Store each evening's decisions so actions can be audited and tracked over time.
